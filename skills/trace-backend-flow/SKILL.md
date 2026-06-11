@@ -15,7 +15,7 @@ Use this skill to reconstruct backend business flows from code with an evidence 
 - Build an entry coverage matrix before writing the narrative flow.
 - For every core step, record file path plus function, method, class, or configuration key.
 - Do not claim invisible services, generated code, runtime registration, or unavailable repositories were fully analyzed.
-- If the user gives no output path, write under `docs/code-analysis/backend/`.
+- If the user gives no output path, write under `docs/trace-code-flow/`.
 
 ## Workflow
 
@@ -49,10 +49,10 @@ Use this skill to reconstruct backend business flows from code with an evidence 
    - PlantUML is preferred for backend activity and sequence diagrams.
 
 6. Validate diagrams with graceful fallback.
-   - Prefer this repository's `$plantuml-check` skill when available.
-   - Otherwise use PlantUML CLI/jar, PlantUML Docker/Podman, PlantUML Server, or Kroki.
-   - If none are available, do static syntax self-check and state that render-level validation was not completed.
-   - Do not use raster image generation as PlantUML validation.
+   - Use `$plantuml-check` when it is installed and available.
+   - If it is unavailable, perform a minimal static check and state that render-level validation was not completed.
+   - Do not send diagrams to remote PlantUML or Kroki services unless the user explicitly permits it.
+   - PlantUML-compatible PNG/SVG rendering is valid evidence; generative or manually produced images are not.
 
 ## Evidence Format
 

@@ -48,10 +48,14 @@ Validate before publishing:
 gh skill publish --dry-run
 ```
 
-Publish the next version:
+Publish the latest version:
 
 ```bash
-gh skill publish --tag v0.2.0
+gh skill publish --tag v0.2.1
 ```
 
-This repository starts at local tag `v0.1.0`; `v0.2.0` adds `plantuml-check`.
+Version history:
+
+- `v0.1.0`: initial backend and frontend flow tracing skills.
+- `v0.2.0`: add `plantuml-check`.
+- `v0.2.1`: align PlantUML validation wording and use `docs/trace-code-flow/` as the shared default output directory.

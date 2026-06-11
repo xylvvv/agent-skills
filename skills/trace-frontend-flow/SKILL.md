@@ -15,7 +15,7 @@ Use this skill to reconstruct frontend user flows from code with an evidence tra
 - Build a route/page coverage matrix before writing the narrative flow.
 - For every core step, record file path plus component, hook, store, action, loader, server action, or configuration key.
 - Treat runtime feature flags, dynamic routes, generated clients, CMS data, and unavailable backend code as uncertainty unless evidence is visible.
-- If the user gives no output path, write under `docs/code-analysis/frontend/`.
+- If the user gives no output path, write under `docs/trace-code-flow/`.
 
 ## Workflow
 
@@ -56,10 +56,10 @@ Use this skill to reconstruct frontend user flows from code with an evidence tra
 
 7. Validate diagrams with graceful fallback.
    - Use Mermaid CLI or Markdown preview for `.mmd` when available.
-   - For PlantUML sequence diagrams, prefer this repository's `$plantuml-check` skill when available.
-   - Otherwise use PlantUML CLI/jar, Docker/Podman, PlantUML Server, or Kroki.
-   - If render-level validation is unavailable, do static syntax self-check and state the reason.
-   - Do not use raster image generation as Mermaid or PlantUML validation.
+   - For PlantUML sequence diagrams, use `$plantuml-check` when it is installed and available.
+   - If it is unavailable, perform a minimal static check and state that render-level validation was not completed.
+   - Do not send diagrams to remote PlantUML or Kroki services unless the user explicitly permits it.
+   - Renderer-produced Mermaid/PlantUML PNG or SVG is valid evidence; generative or manually produced images are not.
 
 ## Evidence Format
 
