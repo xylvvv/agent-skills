@@ -1,0 +1,6 @@
+interface:
+  display_name: "PlantUML Check"
+  short_description: "Validate PlantUML diagrams safely"
+  default_prompt: "Use $plantuml-check to validate the PlantUML files in this project."
+policy:
+  allow_implicit_invocation: true

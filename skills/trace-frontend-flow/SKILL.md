@@ -56,7 +56,8 @@ Use this skill to reconstruct frontend user flows from code with an evidence tra
 
 7. Validate diagrams with graceful fallback.
    - Use Mermaid CLI or Markdown preview for `.mmd` when available.
-   - For PlantUML sequence diagrams, prefer `plantuml-check`, PlantUML CLI/jar, Docker/Podman, PlantUML Server, or Kroki.
+   - For PlantUML sequence diagrams, prefer this repository's `$plantuml-check` skill when available.
+   - Otherwise use PlantUML CLI/jar, Docker/Podman, PlantUML Server, or Kroki.
    - If render-level validation is unavailable, do static syntax self-check and state the reason.
    - Do not use raster image generation as Mermaid or PlantUML validation.
 

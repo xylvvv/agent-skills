@@ -49,7 +49,7 @@ Use this skill to reconstruct backend business flows from code with an evidence 
    - PlantUML is preferred for backend activity and sequence diagrams.
 
 6. Validate diagrams with graceful fallback.
-   - Prefer `plantuml-check` if available.
+   - Prefer this repository's `$plantuml-check` skill when available.
    - Otherwise use PlantUML CLI/jar, PlantUML Docker/Podman, PlantUML Server, or Kroki.
    - If none are available, do static syntax self-check and state that render-level validation was not completed.
    - Do not use raster image generation as PlantUML validation.
