@@ -15,7 +15,16 @@ Use this skill to reconstruct backend business flows from code with an evidence 
 - Build an entry coverage matrix before writing the narrative flow.
 - For every core step, record file path plus function, method, class, or configuration key.
 - Do not claim invisible services, generated code, runtime registration, or unavailable repositories were fully analyzed.
-- If the user gives no output path, write under `docs/trace-code-flow/`.
+- Keep independent business flows and backend projects in separate output directories.
+
+## Output Layout
+
+- Default each backend analysis leaf to `docs/trace-code-flow/<flow-slug>/backend/<project-slug>/`.
+- Derive `<flow-slug>` from the business goal in lowercase hyphen-case, such as `create-order` or `user-login`.
+- Derive `<project-slug>` from the service/application manifest or configuration name; fall back to the normalized project directory name.
+- If one request covers multiple independent flows, create one `<flow-slug>` directory per flow.
+- If one flow crosses multiple backend projects or services, create one `<project-slug>` directory per project.
+- Treat a user-provided output path as the root for this layout unless the user explicitly identifies it as the final leaf directory.
 
 ## Workflow
 
@@ -41,7 +50,7 @@ Use this skill to reconstruct backend business flows from code with an evidence 
 
 5. Generate artifacts.
    - Use `references/backend-report-template.md` for the report structure.
-   - Generate:
+   - In each selected backend leaf directory, generate:
      - `coverage-matrix.md`
      - `analysis-report.md`
      - `flow-core.puml`

@@ -2,6 +2,10 @@
 
 Write concise, evidence-first reports. Use Mermaid for user flow and component/state diagrams inside Markdown reports.
 
+## Output Location
+
+Write each report set to `<output-root>/<flow-slug>/frontend/<project-slug>/`. Record the selected flow and project names in the scope section. Do not combine independent flows or multiple frontend applications into one report set.
+
 ## Required Sections
 
 1. Analysis Scope and Assumptions

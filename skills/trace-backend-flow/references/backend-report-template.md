@@ -2,6 +2,10 @@
 
 Write concise, evidence-first reports. Use Markdown tables for coverage and evidence; use Mermaid only when embedding diagrams in the report.
 
+## Output Location
+
+Write each report set to `<output-root>/<flow-slug>/backend/<project-slug>/`. Record the selected flow and project names in the scope section. Do not combine independent flows or multiple backend projects into one report set.
+
 ## Required Sections
 
 1. Analysis Scope and Assumptions

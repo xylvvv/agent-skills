@@ -15,7 +15,16 @@ Use this skill to reconstruct frontend user flows from code with an evidence tra
 - Build a route/page coverage matrix before writing the narrative flow.
 - For every core step, record file path plus component, hook, store, action, loader, server action, or configuration key.
 - Treat runtime feature flags, dynamic routes, generated clients, CMS data, and unavailable backend code as uncertainty unless evidence is visible.
-- If the user gives no output path, write under `docs/trace-code-flow/`.
+- Keep independent user flows and frontend projects in separate output directories.
+
+## Output Layout
+
+- Default each frontend analysis leaf to `docs/trace-code-flow/<flow-slug>/frontend/<project-slug>/`.
+- Derive `<flow-slug>` from the user or business goal in lowercase hyphen-case, such as `checkout` or `user-login`.
+- Derive `<project-slug>` from the application manifest or configuration name; fall back to the normalized project directory name.
+- If one request covers multiple independent flows, create one `<flow-slug>` directory per flow.
+- If one flow crosses multiple frontend applications, create one `<project-slug>` directory per application.
+- Treat a user-provided output path as the root for this layout unless the user explicitly identifies it as the final leaf directory.
 
 ## Workflow
 
@@ -46,7 +55,7 @@ Use this skill to reconstruct frontend user flows from code with an evidence tra
 
 6. Generate artifacts.
    - Use `references/frontend-report-template.md` for the report structure.
-   - Generate:
+   - In each selected frontend leaf directory, generate:
      - `route-coverage-matrix.md`
      - `analysis-report.md`
      - `user-flow.mmd`

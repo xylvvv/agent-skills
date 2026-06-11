@@ -51,7 +51,7 @@ gh skill publish --dry-run
 Publish the latest version:
 
 ```bash
-gh skill publish --tag v0.2.1
+gh skill publish --tag v0.2.2
 ```
 
 Version history:
@@ -59,3 +59,4 @@ Version history:
 - `v0.1.0`: initial backend and frontend flow tracing skills.
 - `v0.2.0`: add `plantuml-check`.
 - `v0.2.1`: align PlantUML validation wording and use `docs/trace-code-flow/` as the shared default output directory.
+- `v0.2.2`: isolate flow analysis artifacts by business flow, layer, and project.
