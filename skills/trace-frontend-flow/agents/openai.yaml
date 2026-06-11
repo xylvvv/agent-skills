@@ -1,0 +1,6 @@
+interface:
+  display_name: "Trace Frontend Flow"
+  short_description: "Frontend flow tracing with evidence"
+  default_prompt: "Use $trace-frontend-flow to analyze the frontend user flow for this feature."
+policy:
+  allow_implicit_invocation: true

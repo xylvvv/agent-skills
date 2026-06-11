@@ -1,0 +1,80 @@
+---
+name: trace-frontend-flow
+description: Use when analyzing frontend apps, routes, pages, components, user interactions, forms, state management, client data fetching, cache behavior, permissions, feature flags, loading/error/empty UI states, or frontend-to-backend flows.
+---
+
+# Trace Frontend Flow
+
+## Purpose
+
+Use this skill to reconstruct frontend user flows from code with an evidence trail. The goal is to connect route entry, user action, component behavior, state changes, data fetching, and UI feedback without inventing missing runtime behavior.
+
+## Core Rules
+
+- Prefer code evidence over inference. Mark anything without direct evidence as `inferred` or `unconfirmed`.
+- Build a route/page coverage matrix before writing the narrative flow.
+- For every core step, record file path plus component, hook, store, action, loader, server action, or configuration key.
+- Treat runtime feature flags, dynamic routes, generated clients, CMS data, and unavailable backend code as uncertainty unless evidence is visible.
+- If the user gives no output path, write under `docs/code-analysis/frontend/`.
+
+## Workflow
+
+1. Determine scope and app model.
+   - Identify framework and rendering model: React, Next.js, Vue, Nuxt, Svelte, Remix, Angular, SPA, SSR, SSG, Server Components, or server actions.
+   - Use the user-provided path first.
+   - If the path is missing, infer likely frontend roots from repository structure and document the assumption.
+
+2. Discover route and page entries.
+   - Look for router configuration, filesystem routes, layouts, page components, loaders/actions, middleware, guards, and entry bundles.
+   - Use `references/frontend-search-patterns.md` when choosing search terms.
+   - Produce a route/page coverage matrix with status: `expanded`, `partially expanded`, or `not expanded`.
+
+3. Trace selected user flows.
+   - Start at navigation or visible page state.
+   - Continue through user event, handler, validation, state update, API call, cache mutation, navigation, toast/modal feedback, and final UI state.
+   - Include critical branches: loading, empty, error, disabled, unauthorized, stale cache, optimistic update rollback, form validation failure, and retry behavior.
+
+4. Reconstruct component and state relationships.
+   - Identify container/page components, presentational components, hooks, context providers, stores, query keys, mutations, selectors, and derived state.
+   - Record data ownership: URL params, local state, global store, query cache, server props, persisted storage, or browser APIs.
+   - Trace props/callbacks only as far as needed for the requested flow.
+
+5. Reconstruct frontend-to-backend interactions.
+   - Identify fetch/axios/GraphQL clients, SDKs, generated API clients, server actions, route handlers, and BFF calls.
+   - Record endpoint, method, request shape, response shape, error handling, timeout/retry/cache policy, auth header, and idempotency key when visible.
+   - If backend code is unavailable, mark it as cross-boundary not expanded.
+
+6. Generate artifacts.
+   - Use `references/frontend-report-template.md` for the report structure.
+   - Generate:
+     - `route-coverage-matrix.md`
+     - `analysis-report.md`
+     - `user-flow.mmd`
+     - `component-data-flow.mmd`
+     - `api-interaction.puml` when API sequence details matter
+   - Mermaid is preferred for user flow and component/state flow inside Markdown reports.
+
+7. Validate diagrams with graceful fallback.
+   - Use Mermaid CLI or Markdown preview for `.mmd` when available.
+   - For PlantUML sequence diagrams, prefer `plantuml-check`, PlantUML CLI/jar, Docker/Podman, PlantUML Server, or Kroki.
+   - If render-level validation is unavailable, do static syntax self-check and state the reason.
+   - Do not use raster image generation as Mermaid or PlantUML validation.
+
+## Evidence Format
+
+Use this table shape for important steps:
+
+| Step | Behavior | Evidence | Evidence Type | Confidence |
+| --- | --- | --- | --- | --- |
+| S1 | Submit checkout form | `src/pages/Checkout.tsx#handleSubmit` | direct | high |
+
+Evidence types: `direct`, `configuration`, `test`, `generated`, `inferred`, `unconfirmed`.
+
+## Completion Checklist
+
+- Route/page coverage matrix lists all discovered frontend entries in scope.
+- Report explains scope, assumptions, user flow, component/state flow, API interactions, UI states, and risks.
+- Each core step has code evidence.
+- Backend or external system boundaries are explicit; unavailable code is listed as not expanded.
+- Mermaid/PlantUML files and report describe the same flow and do not contradict each other.
+- Diagram validation result or fallback reason is recorded.

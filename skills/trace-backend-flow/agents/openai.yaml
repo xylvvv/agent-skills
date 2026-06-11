@@ -1,0 +1,6 @@
+interface:
+  display_name: "Trace Backend Flow"
+  short_description: "Backend flow tracing with evidence"
+  default_prompt: "Use $trace-backend-flow to analyze the backend core flow for this feature."
+policy:
+  allow_implicit_invocation: true
