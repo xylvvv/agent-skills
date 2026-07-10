@@ -1,0 +1,7 @@
+interface:
+  display_name: "Work Item Continuity"
+  short_description: "显式维护跨线程 Work Item 与工程接力快照"
+  default_prompt: "Use $work-item-continuity to identify and resume an existing Work Item before continuing this task."
+
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Engineering Journal"
+  short_description: "Maintain concise, evidence-backed engineering dossiers"
+  default_prompt: "Use $engineering-journal to create, resume, or update the engineering dossier for this Git project and task."
