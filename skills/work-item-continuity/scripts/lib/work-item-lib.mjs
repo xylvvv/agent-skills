@@ -514,20 +514,53 @@ function inferWorkItemRoots(file) {
 
 function loadEvidencePathMigrations(item) {
   const { kbRoot } = inferWorkItemRoots(item.file);
-  if (!kbRoot) return new Map();
+  if (!kbRoot) return { v1: new Map(), v2: [] };
   const migrationFile = path.join(kbRoot, "_工作区", "evidence-path-migrations.json");
-  if (!fs.existsSync(migrationFile)) return new Map();
+  if (!fs.existsSync(migrationFile)) return { v1: new Map(), v2: [] };
   try {
     const parsed = JSON.parse(fs.readFileSync(migrationFile, "utf8"));
-    const migrations = parsed.migrations && typeof parsed.migrations === "object"
-      ? parsed.migrations
+    if (parsed.version === 1) {
+      const migrations = parsed.migrations && typeof parsed.migrations === "object"
+        ? parsed.migrations
+        : {};
+      return {
+        v1: new Map(Object.entries(migrations).flatMap(([source, destination]) => {
+          if (!path.isAbsolute(source) || !path.isAbsolute(String(destination || ""))) return [];
+          return [[normalizeFsPath(source), normalizeFsPath(String(destination))]];
+        })),
+        v2: [],
+      };
+    }
+    if (parsed.version !== 2 || !Array.isArray(parsed.migrations)) {
+      return { v1: new Map(), v2: [] };
+    }
+    const repositories = parsed.repositories && typeof parsed.repositories === "object"
+      ? parsed.repositories
       : {};
-    return new Map(Object.entries(migrations).flatMap(([source, destination]) => {
-      if (!path.isAbsolute(source) || !path.isAbsolute(String(destination || ""))) return [];
-      return [[normalizeFsPath(source), normalizeFsPath(String(destination))]];
-    }));
+    const v2 = parsed.migrations.flatMap((migration) => {
+      if (!migration || typeof migration !== "object") return [];
+      const repoId = String(migration.repoId || "");
+      const repository = repositories[repoId];
+      if (!repository || typeof repository !== "object") return [];
+      const envKey = `WORK_ITEM_REPO_ROOT_${repoId.toUpperCase().replace(/[^A-Z0-9]+/g, "_")}`;
+      const configuredRoot = process.env[envKey] || repository.root;
+      const repoRoot = normalizeFsPath(expandHome(String(configuredRoot || "")));
+      const from = path.normalize(String(migration.from || "").split("/").join(path.sep));
+      const to = path.normalize(String(migration.to || "").split("/").join(path.sep));
+      if (!path.isAbsolute(repoRoot) || path.isAbsolute(from) || path.isAbsolute(to)) return [];
+      const source = normalizeFsPath(path.resolve(repoRoot, from));
+      const destination = normalizeFsPath(path.resolve(repoRoot, to));
+      const rootPrefix = `${repoRoot}${path.sep}`;
+      if (!source.startsWith(rootPrefix) || !destination.startsWith(rootPrefix)) return [];
+      const legacyRootNames = new Set([
+        path.basename(repoRoot),
+        ...(Array.isArray(repository.legacyRootNames) ? repository.legacyRootNames : []),
+      ].map(String).filter(Boolean));
+      return [{ repoId, repoRoot, from, source, destination, legacyRootNames }];
+    });
+    return { v1: new Map(), v2 };
   } catch {
-    return new Map();
+    return { v1: new Map(), v2: [] };
   }
 }
 
@@ -625,11 +658,26 @@ function archivedCounterparts(candidates) {
     .filter((candidate) => fs.existsSync(candidate)))];
 }
 
-function migratedCounterparts(candidates, item) {
+function migratedCounterparts(candidates, item, target) {
   const migrations = loadEvidencePathMigrations(item);
-  return [...new Set(candidates
-    .map((candidate) => migrations.get(normalizeFsPath(candidate)))
-    .filter(Boolean))];
+  const matches = candidates
+    .map((candidate) => migrations.v1.get(normalizeFsPath(candidate)))
+    .filter(Boolean);
+  const rawTargetPath = target ? expandHome(target.pathPart) : "";
+  const targetPath = path.isAbsolute(rawTargetPath)
+    ? normalizeFsPath(rawTargetPath)
+    : path.normalize(rawTargetPath);
+  for (const migration of migrations.v2) {
+    const directMatch = candidates.some(
+      (candidate) => normalizeFsPath(candidate) === migration.source,
+    );
+    const relativeMatch = !path.isAbsolute(targetPath) && targetPath === migration.from;
+    const legacyAbsoluteMatch = path.isAbsolute(targetPath) && [...migration.legacyRootNames].some(
+      (repoName) => targetPath.endsWith(`${path.sep}${repoName}${path.sep}${migration.from}`),
+    );
+    if (directMatch || relativeMatch || legacyAbsoluteMatch) matches.push(migration.destination);
+  }
+  return [...new Set(matches)];
 }
 
 function classifyEvidenceRef(value, item) {
@@ -642,7 +690,7 @@ function classifyEvidenceRef(value, item) {
   if (resolved.matches.length > 1) return { kind: "ambiguousLocal", raw, resolved };
   const archived = archivedCounterparts(resolved.candidates);
   if (archived.length > 0) return { kind: "historicalActivePath", raw, resolved, archived };
-  const migrated = migratedCounterparts(resolved.candidates, item);
+  const migrated = migratedCounterparts(resolved.candidates, item, resolved.target);
   const migratedMatches = migrated.filter((candidate) => fs.existsSync(candidate));
   if (migratedMatches.length === 1) {
     return { kind: "migratedLocalPath", raw, resolved, migrated: migratedMatches };

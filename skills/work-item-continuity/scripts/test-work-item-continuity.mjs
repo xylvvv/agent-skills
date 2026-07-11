@@ -628,6 +628,43 @@ assert.match(
   "migrated evidence target must exist",
 );
 
+const relocatedRepo = path.join(temp, "relocated-server");
+const v2Target = path.join(relocatedRepo, "docs", "archive", "LEGACY_V2.md");
+write(v2Target, "# Relocated v2 evidence\n");
+write(
+  path.join(workspace, "evidence-path-migrations.json"),
+  JSON.stringify({
+    version: 2,
+    repositories: {
+      server: {
+        root: "/configured/root/is-overridden",
+        legacyRootNames: ["lowcode-server"],
+      },
+    },
+    migrations: [
+      { repoId: "server", from: "LEGACY_V2.md", to: "docs/archive/LEGACY_V2.md" },
+    ],
+  }, null, 2),
+);
+const previousRepoOverride = process.env.WORK_ITEM_REPO_ROOT_SERVER;
+process.env.WORK_ITEM_REPO_ROOT_SERVER = relocatedRepo;
+const historicalMachinePath = "/Users/another-user/Projects/lowcode-server/LEGACY_V2.md";
+const v2EvidenceRef = path.join(archive, "WI-20260610-p2c-migrated-evidence-v2.md");
+write(
+  v2EvidenceRef,
+  workItem({
+    id: "WI-20260610-p2c-migrated-evidence-v2",
+    schemaVersion: 2,
+    status: "archived",
+    eventMarkdown: lifecycleEvents({ evidenceRef: historicalMachinePath }),
+  }),
+);
+const v2EvidenceValidation = validateWorkItem(v2EvidenceRef);
+assert.equal(v2EvidenceValidation.ok, true, "v2 repo-relative migration survives user and root changes");
+assert.equal(v2EvidenceValidation.counts.evidenceRefs.migratedLocalPath, 1, "v2 migration classified");
+if (previousRepoOverride === undefined) delete process.env.WORK_ITEM_REPO_ROOT_SERVER;
+else process.env.WORK_ITEM_REPO_ROOT_SERVER = previousRepoOverride;
+
 const credentialRepo = path.join(temp, "repos", "credential");
 const credentialRemoteInput = [
   "https://",
