@@ -512,6 +512,25 @@ function inferWorkItemRoots(file) {
   return { kbRoot, vaultRoot: path.dirname(kbRoot) };
 }
 
+function loadEvidencePathMigrations(item) {
+  const { kbRoot } = inferWorkItemRoots(item.file);
+  if (!kbRoot) return new Map();
+  const migrationFile = path.join(kbRoot, "_工作区", "evidence-path-migrations.json");
+  if (!fs.existsSync(migrationFile)) return new Map();
+  try {
+    const parsed = JSON.parse(fs.readFileSync(migrationFile, "utf8"));
+    const migrations = parsed.migrations && typeof parsed.migrations === "object"
+      ? parsed.migrations
+      : {};
+    return new Map(Object.entries(migrations).flatMap(([source, destination]) => {
+      if (!path.isAbsolute(source) || !path.isAbsolute(String(destination || ""))) return [];
+      return [[normalizeFsPath(source), normalizeFsPath(String(destination))]];
+    }));
+  } catch {
+    return new Map();
+  }
+}
+
 function extractRepoRoots(markdown) {
   const section = extractSection(markdown, "现场工程状态");
   const roots = [];
@@ -606,6 +625,13 @@ function archivedCounterparts(candidates) {
     .filter((candidate) => fs.existsSync(candidate)))];
 }
 
+function migratedCounterparts(candidates, item) {
+  const migrations = loadEvidencePathMigrations(item);
+  return [...new Set(candidates
+    .map((candidate) => migrations.get(normalizeFsPath(candidate)))
+    .filter(Boolean))];
+}
+
 function classifyEvidenceRef(value, item) {
   const raw = stripInlineWrapper(value);
   if (/^none$/i.test(raw)) return { kind: "none", raw };
@@ -616,6 +642,14 @@ function classifyEvidenceRef(value, item) {
   if (resolved.matches.length > 1) return { kind: "ambiguousLocal", raw, resolved };
   const archived = archivedCounterparts(resolved.candidates);
   if (archived.length > 0) return { kind: "historicalActivePath", raw, resolved, archived };
+  const migrated = migratedCounterparts(resolved.candidates, item);
+  const migratedMatches = migrated.filter((candidate) => fs.existsSync(candidate));
+  if (migratedMatches.length === 1) {
+    return { kind: "migratedLocalPath", raw, resolved, migrated: migratedMatches };
+  }
+  if (migratedMatches.length > 1) {
+    return { kind: "ambiguousLocal", raw, resolved: { ...resolved, matches: migratedMatches } };
+  }
   return { kind: "missingLocal", raw, resolved };
 }
 
@@ -718,17 +752,20 @@ export function validateWorkItem(file, { owner, revision } = {}) {
     command: 0,
     localFile: 0,
     historicalActivePath: 0,
+    migratedLocalPath: 0,
     opaque: 0,
     missingLocal: 0,
     ambiguousLocal: 0,
   };
   const legacyMissing = [];
   const historicalActive = [];
+  const migratedLocal = [];
   for (const event of events) {
     for (const evidenceRef of event.evidenceRefs) {
       const classified = classifyEvidenceRef(evidenceRef, item);
       evidenceCounts[classified.kind] += 1;
       if (classified.kind === "historicalActivePath") historicalActive.push(classified.raw);
+      if (classified.kind === "migratedLocalPath") migratedLocal.push(classified.raw);
       if (classified.kind === "missingLocal" || classified.kind === "ambiguousLocal") {
         if (strictLifecycle) {
           const reason = classified.kind === "ambiguousLocal" ? "resolves ambiguously" : "not found";
@@ -742,6 +779,11 @@ export function validateWorkItem(file, { owner, revision } = {}) {
   if (historicalActive.length > 0) {
     warnings.push(
       `historical active evidenceRefs resolved via archive compatibility: ${historicalActive.length}`,
+    );
+  }
+  if (migratedLocal.length > 0) {
+    warnings.push(
+      `migrated evidenceRefs resolved via explicit path mapping: ${migratedLocal.length}`,
     );
   }
   if (legacyMissing.length > 0) {

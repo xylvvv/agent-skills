@@ -111,6 +111,7 @@ description: Use only when explicitly invoked with $work-item-continuity for com
 - 对 v2 严格校验归档 actor、`done → archived` 顺序和事件本地 evidence 文件存在性；对 v1 的归档 actor 差异和缺失本地 evidence 只给兼容 warning。
 - 对两版都强制校验 owner 接管链：存在 `previousOwnerThread` 时必须存在 `ownerTakeoverRef`，且该引用必须唯一定位到本地 `.md` 文件和实际存在的标题锚点；无法解析、文件缺失、路径歧义或锚点缺失都报错。
 - 将已从 `active/` 移到 `archive/` 的同名历史 evidence 引用识别为 `historicalActivePath`，只给兼容 warning，不批量改写历史。
+- 将已登记在 `_工作区/evidence-path-migrations.json` 的旧工程 evidence 路径解析到迁移后文件，分类为 `migratedLocalPath` 并给兼容 warning；目标文件必须真实存在。不得借映射掩盖普通缺失引用，也不得批量改写历史 Work Item 原文。
 - 仅在历史项的真实事件和引用已经满足 v2 时人工将其升级为 `schemaVersion: 2`；否则继续保留 v1。
 
 ## 人工闸口

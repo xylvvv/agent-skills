@@ -593,6 +593,41 @@ assert.ok(
   "historical active path emits warning",
 );
 
+const migratedSource = path.join(temp, "repos", "server", "LEGACY_PLAN.md");
+const migratedTarget = path.join(temp, "repos", "server", "docs", "archive", "LEGACY_PLAN.md");
+write(migratedTarget, "# Migrated evidence\n");
+write(
+  path.join(workspace, "evidence-path-migrations.json"),
+  JSON.stringify({ version: 1, migrations: { [migratedSource]: migratedTarget } }, null, 2),
+);
+const migratedEvidenceRef = path.join(archive, "WI-20260610-p2c-migrated-evidence-ref.md");
+write(
+  migratedEvidenceRef,
+  workItem({
+    id: "WI-20260610-p2c-migrated-evidence-ref",
+    schemaVersion: 2,
+    status: "archived",
+    eventMarkdown: lifecycleEvents({ evidenceRef: migratedSource }),
+  }),
+);
+const migratedEvidenceValidation = validateWorkItem(migratedEvidenceRef);
+assert.equal(migratedEvidenceValidation.ok, true, "explicit migrated evidence path remains valid");
+assert.equal(
+  migratedEvidenceValidation.counts.evidenceRefs.migratedLocalPath,
+  1,
+  "migrated evidence path classified",
+);
+assert.ok(
+  migratedEvidenceValidation.warnings.some((warning) => warning.includes("explicit path mapping")),
+  "migrated evidence path emits warning",
+);
+fs.rmSync(migratedTarget);
+assert.match(
+  validateWorkItem(migratedEvidenceRef).errors.join("\n"),
+  /event evidenceRef local file not found/,
+  "migrated evidence target must exist",
+);
+
 const credentialRepo = path.join(temp, "repos", "credential");
 const credentialRemoteInput = [
   "https://",
