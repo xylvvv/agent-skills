@@ -1,0 +1,20 @@
+{
+  "version": 1,
+  "skills": [
+    {
+      "name": "lowcode-ai-real-chain-runner",
+      "source": "skills/lowcode-ai-real-chain-runner",
+      "installedRoot": "~/.codex/skills"
+    },
+    {
+      "name": "lowcode-ai-run-review",
+      "source": "skills/lowcode-ai-run-review",
+      "installedRoot": "~/.codex/skills"
+    },
+    {
+      "name": "work-item-continuity",
+      "source": "skills/work-item-continuity",
+      "installedRoot": "~/.agents/skills"
+    }
+  ]
+}

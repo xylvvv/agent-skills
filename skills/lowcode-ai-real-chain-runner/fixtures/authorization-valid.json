@@ -1,0 +1,27 @@
+{
+  "decisionRef": "DEC-P2C-REAL-CHAIN-001",
+  "authorizedBy": "P2C current owner",
+  "scope": {
+    "runTypes": ["baseline-regression"],
+    "models": ["provider/model-a"],
+    "samples": ["sample/form-001"]
+  },
+  "limits": {
+    "maxCalls": 2,
+    "maxInputTokens": 8000,
+    "maxOutputTokens": 4000,
+    "maxTotalTokens": 12000,
+    "maxCost": { "amount": 1.5, "currency": "USD" }
+  },
+  "targetDb": {
+    "environment": "local-real-chain",
+    "database": "lowcode_test",
+    "writeTables": ["ai_run_records"]
+  },
+  "stopConditions": ["first provider error", "any budget exhausted", "first persistence failure"],
+  "continuation": {
+    "onSuccess": "stop",
+    "onFailure": "stop",
+    "renewalRequired": true
+  }
+}

@@ -9,6 +9,8 @@ Personal Agent Skills repository for reusable Codex, Claude Code, and other agen
 - `plantuml-check`: Validate PlantUML `.puml` files with local renderers when available and safe static fallback otherwise.
 - `engineering-journal`: Maintain compact engineering journal entries when explicitly invoked.
 - `work-item-continuity`: Maintain recoverable Work Items for explicitly selected complex, long-lived, or multi-repository work.
+- `lowcode-ai-real-chain-runner`: Execute explicitly authorized bounded real-chain runs with provider/DB hard gates.
+- `lowcode-ai-run-review`: Review saved real-chain evidence and route one next action without executing effects.
 
 ## Repository Layout
 
@@ -44,14 +46,17 @@ gh skill install xylvvv/agent-skills plantuml-check --agent claude-code --scope 
 ## Source of Truth and Recovery
 
 - `~/Projects/agent-skills/skills/<skill-name>` is the versioned source of truth. Make durable edits, tests, validation and commits here.
-- `~/.agents/skills/<skill-name>` is an installed runtime copy. Do not treat it as the only maintained copy or edit it without syncing the source repository.
-- After an install or local sync, run `node scripts/verify-installed-skill.mjs <skill-name>`; any missing, extra or content-mismatched file is a failure.
-- To recover on another machine, clone `xylvvv/agent-skills`, install the required skills, then run the same parity check. A different home directory does not change the source/install contract.
+- `managed-skills.json` is the versioned source/install manifest. `~/.agents/skills` and `~/.codex/skills` are runtime copies, never maintenance sources.
+- Install or recover a managed Skill with `node scripts/install-managed-skill.mjs <skill-name>`. The command replaces the installed directory from source and immediately verifies every non-`.DS_Store` file by SHA-256 content parity.
+- Verify one or all manifest entries with `node scripts/verify-managed-skills.mjs [skill-name ...]`; missing, extra, or content-mismatched files fail.
+- To recover on another machine, clone `xylvvv/agent-skills`, run the managed installer for the required Skill, then run aggregate parity. A different home directory does not change the contract.
 
 Validate the current `work-item-continuity` installation:
 
 ```bash
 node scripts/verify-installed-skill.mjs work-item-continuity
+node scripts/verify-managed-skills.mjs
+node scripts/install-managed-skill.mjs lowcode-ai-real-chain-runner
 ```
 
 ## Validate and Publish

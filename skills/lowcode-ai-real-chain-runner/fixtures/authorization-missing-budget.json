@@ -1,0 +1,8 @@
+{
+  "decisionRef": "DEC-P2C-REAL-CHAIN-NEG-BUDGET",
+  "authorizedBy": "P2C current owner",
+  "scope": { "runTypes": ["baseline-regression"], "models": ["provider/model-a"], "samples": ["sample/form-001"] },
+  "targetDb": { "environment": "local-real-chain", "database": "lowcode_test", "writeTables": ["ai_run_records"] },
+  "stopConditions": ["first error"],
+  "continuation": { "onSuccess": "stop", "onFailure": "stop", "renewalRequired": true }
+}
