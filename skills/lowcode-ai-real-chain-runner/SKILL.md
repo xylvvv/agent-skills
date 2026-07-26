@@ -11,6 +11,8 @@ Do not use this skill for bounded product-discovery experiments that explicitly 
 
 Do not use this skill for code fixes, prompt/spec rewrites, visual review, run-record diagnosis, or issue classification. Use `lowcode-ai-run-review` for review.
 
+This skill protects the retained persisted Phase 2a/manual regression path. A successful persisted run does not qualify the current Phase 2b-3 product UI chain, import/Renderer closure, interaction behavior, or page quality. Use `lowcode-ai-product-loop` for a non-persistent product-page loop.
+
 ## Boundaries
 
 - Work from `/Users/lvxuyang/Projects/lowcode-server` unless the authorization package names another cwd.
@@ -79,6 +81,8 @@ The evidence report must include the configured and effective endpoint host/path
 9. Stop or continue exactly as authorized, then produce an evidence-focused report.
 
 Prefer `rg` for discovery and existing package scripts over ad hoc commands. Report network or environment blockers without exposing secret values.
+
+If the requested work starts from the product UI, does not require run-record persistence/MySQL verification, or needs visible/editable Renderer and interaction evidence, stop routing through this skill and use `lowcode-ai-product-loop`.
 
 ## Evidence and report
 

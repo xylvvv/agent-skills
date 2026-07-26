@@ -1,0 +1,7 @@
+interface:
+  display_name: "P2C 产品页面循环"
+  short_description: "运行与复盘非持久化的低代码 AI 产品页面学习闭环"
+  default_prompt: "Use $lowcode-ai-product-loop to run one bounded P2C product-page learning loop."
+
+policy:
+  allow_implicit_invocation: true

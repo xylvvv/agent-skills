@@ -7,6 +7,8 @@ description: Review lowcode AI real-chain run records, classify import/evaluatio
 
 Review saved lowcode AI real-chain run records and choose one evidence-based next action. Do not generate, repair, implement, edit code, call a provider, or mutate a database.
 
+This skill requires a persisted run record or equivalent saved real-chain artifact. If the evidence exists only in the current product UI, a non-persistent fresh work, Renderer screenshots, interaction observations, or hybrid evaluation state, use `lowcode-ai-product-loop` instead of treating the missing run record as a defect.
+
 ## Scope and evidence
 
 - Start from the saved run record: `runId`, work id, page/input type, provider/model, timestamps, import/evaluation status, errors, diffs, persisted artifact refs, evaluator notes, and score details.
@@ -15,6 +17,8 @@ Review saved lowcode AI real-chain run records and choose one evidence-based nex
 - Prefer run-record evidence over chat memory or subjective impressions.
 
 If evidence is partial, state the exact minimum missing items before classifying with confidence.
+
+Do not promote a persisted Phase 2a run into evidence that the current Phase 2b-3 product UI, import/Renderer, interaction, or terminal-state path has passed.
 
 ## Classification
 
